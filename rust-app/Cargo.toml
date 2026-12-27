@@ -2,6 +2,7 @@
 name = "mail-assistant-pro"
 version = "0.12.0"
 edition = "2024"
+license = "MIT"
 
 [dependencies]
 aes-gcm = "=0.10.3"
