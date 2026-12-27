@@ -53,6 +53,14 @@ PAID_DIR    := paid
 PAID_BIN    := $(PAID_DIR)/target/debug/$(BIN_NAME)
 PAID_FEATURES := $(shell awk '/^\[features\./ { name = $$0; sub(/^\[features\./, "", name); sub(/\]$$/, "", name); getline; if ($$0 ~ /tier[[:space:]]*=[[:space:]]*"paid"/) print name }' $(CRATE_DIR)/tiers.toml)
 
+# ── Tier license document (SPEC-008 §8.6) ───────────────────────────
+# Each assembled tier folder ships its governing license document: the
+# free tier the repo MIT LICENSE; the paid tier the private workspace's
+# proprietary EULA.md. Lazily expanded (=): TIER is set by the caller
+# of _assemble_release / the AGENTS.md render step.
+TIER_LICENSE_SRC  = $(if $(filter paid,$(TIER)),$(PAID_DIR)/EULA.md,LICENSE)
+TIER_LICENSE_LINE = $(if $(filter paid,$(TIER)),EULA.md           — end-user license agreement (proprietary; all rights reserved),LICENSE           — MIT license)
+
 ## CI entry point (SPEC-006 §6.12): fmt-check, clippy, test, audit,
 ## platform-boundary check (SPEC-010 §10.4), and tier boundary check
 ## (SPEC-018 §18.4/§18.5).
@@ -346,6 +354,13 @@ _assemble_release:
 	  rm -rf $(RELEASE_DIR)/$(PLATFORM)/$(TIER)/i18n; \
 	  cp -R $(CRATE_DIR)/i18n $(RELEASE_DIR)/$(PLATFORM)/$(TIER)/i18n; \
 	fi
+	@# Bundle the tier license document (SPEC-008 §8.6): free ships the
+	@# repo MIT LICENSE; paid ships the private workspace EULA.md. Fail
+	@# loudly if the source document is missing.
+	@if [ ! -f "$(TIER_LICENSE_SRC)" ]; then \
+	  echo "ERROR: tier license document missing: $(TIER_LICENSE_SRC)"; exit 1; \
+	fi
+	@cp "$(TIER_LICENSE_SRC)" "$(RELEASE_DIR)/$(PLATFORM)/$(TIER)/"
 	@WVERSION=$$($(BIN) --version); \
 	if [ "$(PLATFORM)" = "darwin" ]; then \
 	  sed -e 's/{{platform}}/$(PLATFORM)/g' \
@@ -368,6 +383,7 @@ _assemble_release:
 	    -e 's/{{tier}}/$(TIER)/g' \
 	    -e "s/{{version}}/$$VERSION/g" \
 	    -e "s/{{build_date}}/$$DATE/g" \
+	    -e "s|{{license_line}}|$(TIER_LICENSE_LINE)|" \
 	    RELEASE_AGENTS.md > $(RELEASE_DIR)/$(PLATFORM)/$(TIER)/AGENTS.md; \
 	if grep -q '{{' $(RELEASE_DIR)/$(PLATFORM)/$(TIER)/AGENTS.md; then \
 	  echo "ERROR: Unsubstituted {{placeholder}} in AGENTS.md"; exit 1; \

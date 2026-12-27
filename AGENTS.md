@@ -82,7 +82,7 @@ rust-app/             — Rust crate (package: mail-assistant-pro)
   src/backend/        — config I/O, IMAP client, fetcher, tracker, summarizer
 paid/                 — private submodule/fallback workspace (SPEC-018); two-repo layout, not committed by free work
 RELEASE_AGENTS.md     — Source template rendered into release/<platform>/AGENTS.md at build
-release/              — Build output: per-platform folders (binary + AGENTS.md) + per-tier zips, gitignored
+release/              — Build output: per-platform folders (binary + AGENTS.md + license doc) + per-tier zips, gitignored
 screenshots/          — Visual proof artifacts (offscreen PNG renders)
   free/{light,dark}/  — Free-profile baselines (SPEC-008 §8.7)
   paid/{light,dark}/  — Paid-profile baselines (SPEC-008 §8.7)

@@ -1,6 +1,6 @@
 # SPEC-008: Tiered Build Profiles (free vs paid)
 
-**Status:** `✅` · v0.19 · 2026-12-27
+**Status:** `✅` · v0.20 · 2026-12-27
 **Module:** `rust-app/` (build system, CLI, UI), `Makefile`, `RELEASE_AGENTS.md`
 **Dependencies:** SPEC-006 (Native Rust App), SPEC-004 (Security), SPEC-007 (Agent Distribution Guide), SPEC-018 (Paid Features Submodule)
 
@@ -86,11 +86,13 @@ The active profile is stamped at compile time and reported by the binary:
 `make release` assembles **both** tiers per platform:
 
 ```
-release/darwin/free/   — binary (profile-free) + AGENTS.md
-release/darwin/paid/   — paid entry binary + AGENTS.md
+release/darwin/free/   — binary (profile-free) + AGENTS.md + LICENSE (MIT)
+release/darwin/paid/   — paid entry binary + AGENTS.md + EULA.md (proprietary)
 ```
 
 The free tier is built by the public repository exactly as before. The paid tier is built from the private paid workspace (SPEC-018 §18.5); `_assemble_release`, signing/notarization, and zipping flows are unchanged. (Each tier folder also appears on Linux/Windows as applicable.) The shipped `AGENTS.md` (SPEC-007) is rendered with the tier substituted, so a paid-tier workspace agent learns about paid commands and vice versa. `--version` output distinguishes the two binaries (SPEC §8.5), and both use the format `mail-assistant-pro X.Y.Z (free|paid)`.
+
+**License document (v0.20).** Each assembled tier folder also ships its governing license document: the free tier the repository's MIT `LICENSE` (public license, © Khang Dinh); the paid tier the private paid workspace's `EULA.md` — a proprietary all-rights-reserved agreement with as-is disclaimers and a liability cap at the purchase amount. The EULA is contract-only: consistent with the threat-model note above and SPEC-018, no runtime license check, activation, or enforcement is added. The paid binary links MIT-licensed public-crate material; the EULA's third-party clause keeps those licenses in force for their portions. Assembly fails loudly if the required document is missing from its source location, and the shipped `AGENTS.md` folder layout lists the tier's license document.
 
 #### 8.6.1 macOS code signing & notarization
 
@@ -357,7 +359,7 @@ The repository layout and operational flows for paid features are specified in S
 2. Introducing a deliberate violation — e.g. marking `config` as `paid` while `fetch` (free) depends on it — fails the build with a readable validator message naming the feature and rule, with zero compiler errors (§8.3). Cycles and dangling refs fail the same way.
 3. A paid-only command invoked on a free binary prints the `paid_plan_required` JSON error with non-zero exit; `--help` output is byte-identical between the free and paid entry binaries (§8.4).
 4. `--version` reports `0.3.0 (free)` on a free build and `0.3.0 (paid)` on a paid build; `status` JSON includes `profile` (§8.5).
-5. `make release` produces `release/<platform>/free/` and `release/<platform>/paid/`, each with a correctly tier-substituted `AGENTS.md` and no unsubstituted `{{placeholder}}` (§8.6).
+5. `make release` produces `release/<platform>/free/` and `release/<platform>/paid/`, each with a correctly tier-substituted `AGENTS.md`, no unsubstituted `{{placeholder}}`, and its tier license document — `LICENSE` (MIT) in the free folder, `EULA.md` in the paid folder (§8.6).
 6. `make screenshots` regenerates `screenshots/{free,paid}/{light,dark}/` per SPEC-008 §8.7 and SPEC-006 §6.6; `make diff` compares against baselines at the same tiered paths; the full matrix passes the existing zero-diff + user-approval gate.
 7. No secrets or profile internals leak: the `paid_plan_required` message contains no feature-graph or path information (SPEC-004).
 8. `make release-zip` produces `release/mail-assistant-pro-<platform>-free-<version>.zip` and `release/mail-assistant-pro-<platform>-paid-<version>.zip`; each contains its tier's assembled folder wrapped in a top-level `mail-assistant-pro/` folder whose contents are identical to `release/<platform>/<tier>/`, with no `data/` directory (§8.6.3).
@@ -368,6 +370,11 @@ The repository layout and operational flows for paid features are specified in S
 13. A public-only checkout can regenerate the free screenshot matrix via `make screenshots-free`; attempted `make screenshots` fails with the paid checkout hint rather than regenerating only the free matrix (§8.7, SPEC-018 §18.5.1).
 
 ## Changelog
+
+### v0.20 (2026-12-27)
+
+- Assembled tier folders now ship their governing license document: repo MIT `LICENSE` for the free tier, private-workspace `EULA.md` (proprietary, all rights reserved, contract-only) for the paid tier; assembly fails if the document is missing (§8.6, Acceptance Criterion 5).
+- The shipped `AGENTS.md` folder layout lists the tier license document via a `{{license_line}}` render step (`RELEASE_AGENTS.md` module).
 
 ### v0.19 (2026-12-27)
 

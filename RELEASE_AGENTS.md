@@ -196,6 +196,7 @@ any GUI command:
   .mail-assistant-pro-launcher.app/ — internal launcher bundle created by run.command (macOS only; do not touch)
   AppIcon.icns       — macOS app-bundle icon consumed by run.command (macOS only; do not touch)
   AGENTS.md         — this guide
+  {{license_line}}
   data/             — created at first run; ALL app data lives here
     config.json     — mailbox config (0600)
     daemon.pid      — PID of the running fetch daemon (0600)
