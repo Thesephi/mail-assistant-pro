@@ -4,6 +4,7 @@
 rust-app/target
 release
 distribute-self.sh
+distribute-free-self.sh
 .parallel-worktrees
 
 # local cargo cache (sandbox builds)
