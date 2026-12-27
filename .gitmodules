@@ -1,0 +1,4 @@
+[submodule "paid"]
+	branch = main
+	path = paid
+	url = git@github.com:Thesephi/mail-assistant-pro-paid.git

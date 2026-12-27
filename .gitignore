@@ -1,0 +1,33 @@
+**/*.env
+*.log
+.DS_Store
+rust-app/target
+release
+distribute-self.sh
+.parallel-worktrees
+
+# local cargo cache (sandbox builds)
+.cargo-home
+
+# app data (self-contained app folder; credentials)
+data/
+
+# Screenshots: only SPEC baseline PNGs are tracked; dev/temp renders are ignored
+# Layout (SPEC-008 §8.7): screenshots/<tier>/<theme>/SPEC-*.png
+screenshots/*
+!screenshots/free/
+!screenshots/paid/
+screenshots/free/*
+!screenshots/free/light/
+!screenshots/free/dark/
+screenshots/paid/*
+!screenshots/paid/light/
+!screenshots/paid/dark/
+screenshots/free/light/*
+!screenshots/free/light/SPEC-*.png
+screenshots/free/dark/*
+!screenshots/free/dark/SPEC-*.png
+screenshots/paid/light/*
+!screenshots/paid/light/SPEC-*.png
+screenshots/paid/dark/*
+!screenshots/paid/dark/SPEC-*.png

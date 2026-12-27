@@ -1,0 +1,96 @@
+# English messages for mail-assistant-pro
+# Generated from UI string scan — every user-visible string has a key.
+# Keys use dot-notation grouped by view/screen.
+
+# ── Title bar / app ──
+app_name: "Mail Assistant Pro"
+
+# ── Config view ──
+config.title: "Mailbox configuration"
+config.subtitle: "Connect your email account and configure fetch settings"
+config.first_time_hint: "If this is your first time, set your email address and App Password below."
+config.section_connection: "Connection"
+config.mailbox_type: "Mailbox type"
+config.email_address: "Email address"
+config.section_auth: "Authentication"
+config.app_password: "App Password"
+config.password_hint: "Generate an app password in your provider's account settings — stored locally, never transmitted or shown in full."
+config.section_schedule: "Schedule"
+config.fetch_interval: "Fetch every (hours)"
+config.fetch_retro: "Fetch past (hours)"
+config.btn_save: "Save"
+config.btn_close: "Close"
+config.status_idle: "Idle"
+config.status_fetching: "Fetching…"
+config.btn_fetch_now: "Fetch now"
+config.toast_saved: "Configuration saved."
+config.toast_no_config: "no configuration found"
+config.toast_pw_required: "app password is required"
+config.toast_cred_machine: "the stored app password was created on a different machine — please enter it again"
+config.toast_cred_corrupt: "the stored app password could not be decrypted — please enter it again"
+config.last_fetch: "Last fetch: {} message(s), {} new conversation(s)"
+config.last_error: "Last error: {}"
+
+# ── Toast messages ──
+toast_save_failed: "save failed: {}"
+
+# ── Button labels ──
+btn_hide: "Hide"
+btn_show: "Show"
+
+# ── Language selector ──
+lang.title: "Language"
+lang.subtitle: "Select the display language for the app"
+
+# ── Provider detection (SPEC-012 §12.7) ──
+provider.unsupported: "Currently unsupported provider: {}"
+provider.select_hint: "Select your provider"
+provider.detect_placeholder: "Detect from email…"
+provider.mismatch: "Email domain '{}' belongs to {}; the selected provider conflicts"
+provider.unsupported_mailbox: "Unsupported"
+
+# ── Deep-link config views (SPEC-006 §6.13) ──
+deep_link.confirm_close: "Confirm & close"
+deep_link.email_title: "Email address"
+deep_link.email_hint: "Enter your Gmail address"
+deep_link.email_required: "email address is required"
+deep_link.email_invalid: "must be a valid email address"
+deep_link.password_title: "App Password"
+deep_link.password_hint: "Enter your Gmail App Password"
+deep_link.password_required: "app password is required"
+
+# ── Mailbox management view (SPEC-001 §1.2, SPEC-009) ──
+mailboxes.title: "Mailboxes"
+mailboxes.subtitle: "Manage the mailboxes this app fetches from"
+mailboxes.empty: "No mailboxes yet — add one to start fetching."
+mailboxes.add: "Add mailbox"
+mailboxes.add_title: "Add mailbox"
+mailboxes.provider: "Provider"
+mailboxes.configure: "Configure"
+mailboxes.remove: "Remove"
+mailboxes.enabled: "enabled"
+mailboxes.disabled: "disabled"
+mailboxes.gated_badge: "GATED"
+mailboxes.gated_hint: "free plan allows 1 mailbox"
+mailboxes.paid_only: "Only available in the paid plan"
+mailboxes.never_fetched: "never fetched"
+mailboxes.last_fetch: "last fetch: {}"
+mailboxes.added: "Mailbox added."
+mailboxes.removed: "Mailbox removed."
+mailboxes.gone: "Mailbox no longer exists."
+mailboxes.email_required: "email address is required"
+mailboxes.pw_required: "app password is required"
+mailboxes.quota: "Only 1 mailbox is available in the free plan."
+mailboxes.cancel: "Cancel"
+mailboxes.enabled_toggle: "Enabled"
+config.btn_back: "Back"
+
+# ── Tray / menu bar (SPEC-010) ──
+tray.configure: "Configure"
+tray.fetch_mails: "Fetch mails"
+tray.start_auto_fetch: "Start auto-fetch"
+tray.stop_auto_fetch: "Stop auto-fetch"
+tray.quit: "Quit"
+tray.err_already_running: "Auto-fetch is already running."
+tray.err_unavailable: "Auto-fetch isn't available on this system."
+tray.err_action_failed: "That didn't work. Please try again."

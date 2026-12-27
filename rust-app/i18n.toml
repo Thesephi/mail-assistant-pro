@@ -1,0 +1,16 @@
+# rust-i18n / cargo-i18n configuration
+#
+# Translation catalogs live in rust-app/i18n/<locale>/messages.yaml.
+# Run `cargo i18n extract` to scan source files for `t!()` macros and
+# populate the English (en) catalog with newly found keys.
+# Run `cargo i18n update` after editing the en catalog to sync placeholders.
+#
+# Distribute language packs alongside the binary:
+#   release/darwin/i18n/en/messages.yaml   (bundled English)
+#   release/darwin/i18n/fr/messages.yaml   (French — shipped separately)
+# The app loads them from the same directory as the binary at startup.
+
+[default]
+folder    = "i18n"          # relative to crate root
+type      = "yaml"           # YAML catalog files
+fallback  = "en"             # English is the fallback language

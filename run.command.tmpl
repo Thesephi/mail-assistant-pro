@@ -1,0 +1,159 @@
+#!/bin/zsh
+# mail-assistant-pro launcher — {{platform}}, {{tier}} tier, {{version}}.
+# Standard macOS launch entry point (SPEC-008 §8.6.2). Preparations, in order:
+#   1. Quarantine clear — best-effort `xattr -d com.apple.quarantine` on the
+#      binary (downloaded copies are otherwise blocked by Gatekeeper).
+#   2. GUI relocation — a GUI app exec'd from a shell not bound to the user's
+#      login session (typical for agent harnesses) never shows a window.
+#      For GUI launches this wrapper runs the app through `open` inside a
+#      minimal .app bundle maintained next to the wrapper, which relocates
+#      the launch into the login session. GUI launches are fire-and-forget:
+#      verify outcomes through the CLI (e.g. `config get`), not exit codes.
+#   3. Noise suppression — AppKit launched outside the login session logs
+#      benign LaunchServices failures; known-benign patterns are filtered
+#      from stderr on the CLI (direct-exec) path.
+# Future preparations stack here. Safe to re-run; works double-clicked in
+# Finder (opens Terminal) and from any shell.
+
+# Resolve this wrapper's own directory, following symlinks.
+source_link="${${(%):-%x}:A}"
+app_dir="${source_link:h}"
+binary="$app_dir/{{binary}}"
+
+# `open` does not guarantee that a caller's environment is inherited, and the
+# bundle's executable sits several directories below the app folder. Do not
+# infer the data directory from that nested path (or from cwd): resolve it once
+# here and pass it to LaunchServices explicitly (SPEC-006 §6.2).
+data_dir="${MAIL_ASSISTANT_DATA:-$app_dir/data}"
+
+if [ ! -x "$binary" ]; then
+  print -u2 "run.command: binary not found or not executable: $binary"
+  exit 1
+fi
+
+# Preparation 1: best-effort quarantine clear. Absence of the attribute is
+# normal and must never abort the launch.
+xattr -d com.apple.quarantine "$binary" 2>/dev/null || true
+
+# Preparation 2: GUI vs CLI routing. GUI launches are: no subcommand (open
+# the full window), `config --field …`, and the legacy `config field …`
+# alias. Everything else is a CLI subcommand — exec it directly: JSON to
+# stdout/stderr and exit codes pass through, and the process is session-
+# independent (verified noise-free).
+is_gui_launch=0
+case "$1" in
+  "" ) is_gui_launch=1 ;;
+  config )
+    case "$2" in
+      --field|field ) is_gui_launch=1 ;;
+    esac
+    ;;
+esac
+
+if [ "$is_gui_launch" -eq 1 ]; then
+  # Maintain the launcher bundle: binary copy + Info.plist (stable bundle
+  # identifier. The copy resolves data/ from its path, which under `open`
+  # would normally be inside the bundle; MAIL_ASSISTANT_DATA redirects it to
+  # <app folder>/data (SPEC-006 §6.2).
+  bundle="$app_dir/Mail Assistant Pro.app"
+  # Rebuild fresh every launch: a stale bundle (old executable name, old
+  # binary) from an earlier release behaves unpredictably under `open`.
+  rm -rf "$bundle"
+  mkdir -p "$bundle/Contents/MacOS"
+  cp "$binary" "$bundle/Contents/MacOS/{{binary}}"
+  # CFBundleExecutable is therefore a tiny launcher that takes the caller-
+  # supplied MAIL_ASSISTANT_DATA, logs to the right app data directory, and
+  # execs the real binary copy with the same args. It refuses to guess when
+  # that env var is missing so a path-resolution bug can never create a new
+  # empty data directory.
+  cat > "$bundle/Contents/MacOS/launch" <<'LAUNCH'
+#!/bin/zsh
+# Uses the caller-provided data/ directory (SPEC-006 §6.2) and runs the app.
+# stderr and the exit code are appended to data/gui-launch.log: a GUI app
+# launched via `open` has no terminal, so without this log a crash looks
+# like the window "exiting immediately" with no explanation.
+if [[ -z "${MAIL_ASSISTANT_DATA:-}" ]]; then
+  print -u2 "launch: MAIL_ASSISTANT_DATA was not supplied; refusing to guess data/"
+  exit 2
+fi
+data_dir="${MAIL_ASSISTANT_DATA}"
+here="${${(%):-%x}:A:h}"
+log="$data_dir/gui-launch.log"
+mkdir -p "$data_dir" 2>/dev/null
+{
+  print -P "=== %D{%Y-%m-%d %H:%M:%S} launch data=$data_dir args: $* ==="
+  MAIL_ASSISTANT_DATA="$data_dir" "${here}/{{binary}}" "$@" 2>&1
+  rc=$?
+  print -- "--- exited rc=$rc"
+} >> "$log" 2>&1
+exit $rc
+LAUNCH
+  chmod 755 "$bundle/Contents/MacOS/launch"
+  # App icon (SPEC-008 §8.6.2): the release folder ships AppIcon.icns; it
+  # becomes the bundle's Finder/Dock icon. A missing icns is tolerated —
+  # the bundle then simply has no custom icon.
+  if [ -f "$app_dir/AppIcon.icns" ]; then
+    mkdir -p "$bundle/Contents/Resources"
+    cp "$app_dir/AppIcon.icns" "$bundle/Contents/Resources/AppIcon.icns"
+  fi
+  cat > "$bundle/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>launch</string>
+  <key>CFBundleIdentifier</key><string>com.mailassistantpro.{{tier}}</string>
+  <key>CFBundleName</key><string>Mail Assistant Pro</string>
+  <key>CFBundleDisplayName</key><string>Mail Assistant Pro</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+</dict>
+</plist>
+PLIST
+  codesign --force --sign - "$bundle" 2>/dev/null || true
+  # Fire-and-forget into the login session. `open -W` does not propagate
+  # the app's exit code, so no exit code can be offered here by design.
+  # `--env` is required because LaunchServices may start the bundle outside
+  # the calling shell's environment; the inner launcher relies on it.
+  #
+  # If the calling shell is sandboxed (typical for agent harnesses),
+  # LaunchServices hand-off fails with a misleading error
+  # (-10827 kLSNoExecutableErr "The executable is missing") even though the
+  # bundle is fine. Retry once after re-registration; if it still fails,
+  # explain the situation and the two ways out, so the invoking agent can
+  # escalate its permissions or ask the user to double-click the wrapper.
+  if ! open_err=$(open -n "$bundle" --env "MAIL_ASSISTANT_DATA=$data_dir" --args "$@" 2>&1); then
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$bundle" 2>/dev/null
+    if ! open_err=$(open -n "$bundle" --env "MAIL_ASSISTANT_DATA=$data_dir" --args "$@" 2>&1); then
+      print -u2 "run.command: could not hand the GUI to the desktop session."
+      print -u2 "$open_err"
+      print -u2 ""
+      print -u2 "This shell cannot reach LaunchServices (sandboxed shell — typical for agent harnesses)."
+      print -u2 "The bundle itself is fine; the same command works from Terminal or Finder."
+      print -u2 "Recovery:"
+      print -u2 "  1. Re-run this command with unsandboxed/escalated permissions (harness approval)."
+      print -u2 "  2. Ask the user to double-click run.command in Finder."
+      exit 1
+    fi
+  fi
+  # Liveness check: a GUI app that exits within ~2s of launch crashed or
+  # hit a startup error. The reason is in data/gui-launch.log.
+  sleep 2
+  if ! pgrep -f "$bundle/Contents/MacOS" > /dev/null 2>&1; then
+    print -u2 "run.command: the app exited immediately after launch — it did not stay open."
+    if [ -f "$data_dir/gui-launch.log" ]; then
+      print -u2 "Last lines of data/gui-launch.log:"
+      tail -n 15 "$data_dir/gui-launch.log" | sed 's/^/  /' >&2
+    fi
+    exit 1
+  fi
+  exit 0
+fi
+
+# Preparation 3: CLI path — exec directly, filtering only the four
+# LaunchServices noise patterns from stderr. Everything else (including the
+# app's own JSON diagnostics) passes through untouched; exit code is the
+# binary's.
+noise='(_LSModifyNotification|hiservices-xpcservice|message reply handler|scheduleApplicationNotification)'
+"$binary" "$@" 2> >(grep --line-buffered -v -E "$noise" >&2)
+exit $?

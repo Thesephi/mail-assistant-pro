@@ -1,0 +1,95 @@
+# German messages for mail-assistant-pro
+# Deutsche Übersetzungen
+
+# ── Title bar / app ──
+app_name: "Mail Assistant Pro"
+
+# ── Config view ──
+config.title: "Postfach-Konfiguration"
+config.subtitle: "Verbinden Sie Ihr E-Mail-Konto und konfigurieren Sie die Abrufeinstellungen"
+config.first_time_hint: "Wenn Sie zum ersten Mal hier sind, legen Sie unten Ihre E-Mail-Adresse und Ihr App-Passwort fest."
+config.section_connection: "Verbindung"
+config.mailbox_type: "Postfachtyp"
+config.email_address: "E-Mail-Adresse"
+config.section_auth: "Authentifizierung"
+config.app_password: "App-Passwort"
+config.password_hint: "Erstellen Sie in den Kontoeinstellungen Ihres Anbieters ein App-Passwort — wird lokal gespeichert, nie übertragen oder vollständig angezeigt."
+config.section_schedule: "Zeitplan"
+config.fetch_interval: "Abrufen alle (Stunden)"
+config.fetch_retro: "Abrufen der Vergangenheit (Stunden)"
+config.btn_save: "Speichern"
+config.btn_close: "Schließen"
+config.status_idle: "Wartend"
+config.status_fetching: "Wird abgerufen…"
+config.btn_fetch_now: "Jetzt abrufen"
+config.toast_saved: "Konfiguration gespeichert."
+config.toast_no_config: "keine Konfiguration gefunden"
+config.toast_pw_required: "App-Passwort ist erforderlich"
+config.toast_cred_machine: "das gespeicherte App-Passwort wurde auf einem anderen Computer erstellt — bitte neu eingeben"
+config.toast_cred_corrupt: "das gespeicherte App-Passwort konnte nicht entschlüsselt werden — bitte neu eingeben"
+config.last_fetch: "Letzter Abruf: {} Nachricht(en), {} neue Unterhaltung(en)"
+config.last_error: "Letzter Fehler: {}"
+
+# ── Toast messages ──
+toast_save_failed: "Speichern fehlgeschlagen: {}"
+
+# ── Button labels ──
+btn_hide: "Ausblenden"
+btn_show: "Anzeigen"
+
+# ── Language selector ──
+lang.title: "Sprache"
+lang.subtitle: "Wählen Sie die Anzeigesprache für die App"
+
+# ── Provider detection (SPEC-012 §12.7) ──
+provider.unsupported: "Derzeit nicht unterstützter Anbieter: {}"
+provider.select_hint: "Wählen Sie Ihren Anbieter"
+provider.detect_placeholder: "Aus E-Mail ermitteln…"
+provider.mismatch: "Die E-Mail-Domain '{}' gehört zu {}; der gewählte Anbieter passt nicht"
+provider.unsupported_mailbox: "Nicht unterstützt"
+
+# ── Deep-link config views (SPEC-006 §6.13) ──
+deep_link.confirm_close: "Bestätigen & schließen"
+deep_link.email_title: "E-Mail-Adresse"
+deep_link.email_hint: "Geben Sie Ihre Gmail-Adresse ein"
+deep_link.email_required: "E-Mail-Adresse ist erforderlich"
+deep_link.email_invalid: "muss eine gültige E-Mail-Adresse sein"
+deep_link.password_title: "App-Passwort"
+deep_link.password_hint: "Geben Sie Ihr Gmail-App-Passwort ein"
+deep_link.password_required: "App-Passwort ist erforderlich"
+
+# ── Mailbox management view (SPEC-001 §1.2, SPEC-009) ──
+mailboxes.title: "Postfächer"
+mailboxes.subtitle: "Verwalten Sie die Postfächer, auf die die App zugreift"
+mailboxes.empty: "Noch keine Postfächer — fügen Sie eines hinzu, um zu starten."
+mailboxes.add: "Postfach hinzufügen"
+mailboxes.add_title: "Postfach hinzufügen"
+mailboxes.provider: "Anbieter"
+mailboxes.configure: "Konfigurieren"
+mailboxes.remove: "Entfernen"
+mailboxes.enabled: "aktiviert"
+mailboxes.disabled: "deaktiviert"
+mailboxes.gated_badge: "GESPERRT"
+mailboxes.gated_hint: "Gratis-Plan erlaubt 1 Postfach"
+mailboxes.paid_only: "Nur im kostenpflichtigen Plan verfügbar"
+mailboxes.never_fetched: "noch nicht abgerufen"
+mailboxes.last_fetch: "letzter Abruf: {}"
+mailboxes.added: "Postfach hinzugefügt."
+mailboxes.removed: "Postfach entfernt."
+mailboxes.gone: "Postfach existiert nicht mehr."
+mailboxes.email_required: "E-Mail-Adresse erforderlich"
+mailboxes.pw_required: "App-Passwort erforderlich"
+mailboxes.quota: "Im Gratis-Plan ist nur 1 Postfach verfügbar."
+mailboxes.cancel: "Abbrechen"
+mailboxes.enabled_toggle: "Aktiviert"
+config.btn_back: "Zurück"
+
+# ── Tray / menu bar (SPEC-010) ──
+tray.configure: "Konfigurieren"
+tray.fetch_mails: "E-Mails abrufen"
+tray.start_auto_fetch: "Auto-Abruf starten"
+tray.stop_auto_fetch: "Auto-Abruf stoppen"
+tray.quit: "Beenden"
+tray.err_already_running: "Auto-Abruf läuft bereits."
+tray.err_unavailable: "Auto-Abruf ist auf diesem System nicht verfügbar."
+tray.err_action_failed: "Das hat nicht funktioniert. Bitte versuchen Sie es erneut."

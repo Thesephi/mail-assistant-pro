@@ -1,0 +1,41 @@
+# SPEC-008 §8.1 — tier manifest (single source of truth for free/paid split).
+#
+# Each gated feature is declared once:
+#   [features.<name>]
+#   tier    = "free" | "paid"
+#   depends = ["<other-feature>", ...]   (optional)
+#
+# Rules (enforced by build.rs, SPEC-008 §8.3):
+#   1. a free feature may not depend on a paid feature
+#   2. no cycles in `depends`
+#   3. no dangling references
+#   4. every entry exists as a cargo feature and is listed in a profile
+#
+# Profile membership (§8.2): profile-free lists all free features;
+# profile-paid implies profile-free plus all paid features. Keep the
+# Cargo.toml [features] table in sync (the build script checks this).
+
+[features.config]
+tier = "free"
+
+[features.fetch]
+tier = "free"
+depends = ["config"]
+
+[features.tracker]
+tier = "free"
+depends = ["fetch"]
+
+[features.summarize]
+tier = "free"
+depends = ["tracker"]
+
+# Infrastructure capability, not a business gate: the tray/menu-bar icon
+# (SPEC-010). Free means "available in both tiers" here.
+[features.tray]
+tier = "free"
+
+# First paid feature (SPEC-009): multi-mailbox quota gate.
+[features.multi-mailbox]
+tier = "paid"
+depends = ["config", "fetch"]

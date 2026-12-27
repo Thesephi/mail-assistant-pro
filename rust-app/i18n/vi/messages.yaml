@@ -1,0 +1,95 @@
+# Vietnamese messages for mail-assistant-pro
+# Bản dịch tiếng Việt
+
+# ── Title bar / app ──
+app_name: "Mail Assistant Pro"
+
+# ── Config view ──
+config.title: "Cấu hình hộp thư"
+config.subtitle: "Kết nối tài khoản email và cấu hình thiết lập lấy thư"
+config.first_time_hint: "Nếu đây là lần đầu tiên, hãy thiết lập địa chỉ email và Mật khẩu ứng dụng bên dưới."
+config.section_connection: "Kết nối"
+config.mailbox_type: "Loại hộp thư"
+config.email_address: "Địa chỉ email"
+config.section_auth: "Xác thực"
+config.app_password: "Mật khẩu ứng dụng"
+config.password_hint: "Tạo mật khẩu ứng dụng trong phần cài đặt tài khoản của nhà cung cấp — được lưu cục bộ, không được truyền đi hoặc hiển thị đầy đủ."
+config.section_schedule: "Lịch trình"
+config.fetch_interval: "Lấy mỗi (giờ)"
+config.fetch_retro: "Lấy quá khứ (giờ)"
+config.btn_save: "Lưu"
+config.btn_close: "Đóng"
+config.status_idle: "Rảnh"
+config.status_fetching: "Đang lấy thư…"
+config.btn_fetch_now: "Lấy ngay"
+config.toast_saved: "Đã lưu cấu hình."
+config.toast_no_config: "không tìm thấy cấu hình"
+config.toast_pw_required: "cần mật khẩu ứng dụng"
+config.toast_cred_machine: "mật khẩu ứng dụng đã lưu được tạo trên máy khác — vui lòng nhập lại"
+config.toast_cred_corrupt: "không thể giải mã mật khẩu ứng dụng đã lưu — vui lòng nhập lại"
+config.last_fetch: "Lần lấy cuối: {} tin nhắn, {} cuộc trò chuyện mới"
+config.last_error: "Lỗi cuối: {}"
+
+# ── Toast messages ──
+toast_save_failed: "lưu không thành công: {}"
+
+# ── Button labels ──
+btn_hide: "Ẩn"
+btn_show: "Hiện"
+
+# ── Language selector ──
+lang.title: "Ngôn ngữ"
+lang.subtitle: "Chọn ngôn ngữ hiển thị cho ứng dụng"
+
+# ── Provider detection (SPEC-012 §12.7) ──
+provider.unsupported: "Nhà cung cấp hiện chưa được hỗ trợ: {}"
+provider.select_hint: "Chọn nhà cung cấp của bạn"
+provider.detect_placeholder: "Tự phát hiện từ email…"
+provider.mismatch: "Tên miền email '{}' thuộc về {}; nhà cung cấp đã chọn không khớp"
+provider.unsupported_mailbox: "Không được hỗ trợ"
+
+# ── Deep-link config views (SPEC-006 §6.13) ──
+deep_link.confirm_close: "Xác nhận & đóng"
+deep_link.email_title: "Địa chỉ email"
+deep_link.email_hint: "Nhập địa chỉ Gmail của bạn"
+deep_link.email_required: "bắt buộc nhập địa chỉ email"
+deep_link.email_invalid: "phải là địa chỉ email hợp lệ"
+deep_link.password_title: "Mật khẩu ứng dụng"
+deep_link.password_hint: "Nhập mật khẩu ứng dụng Gmail của bạn"
+deep_link.password_required: "bắt buộc nhập mật khẩu ứng dụng"
+
+# ── Mailbox management view (SPEC-001 §1.2, SPEC-009) ──
+mailboxes.title: "Hộp thư"
+mailboxes.subtitle: "Quản lý các hộp thư mà ứng dụng truy xuất"
+mailboxes.empty: "Chưa có hộp thư nào — thêm hộp thư để bắt đầu."
+mailboxes.add: "Thêm hộp thư"
+mailboxes.add_title: "Thêm hộp thư"
+mailboxes.provider: "Nhà cung cấp"
+mailboxes.configure: "Cấu hình"
+mailboxes.remove: "Xóa"
+mailboxes.enabled: "đã bật"
+mailboxes.disabled: "đã tắt"
+mailboxes.gated_badge: "BỊ KHOÁ"
+mailboxes.gated_hint: "gói miễn phí cho phép 1 hộp thư"
+mailboxes.paid_only: "Chỉ có trong gói trả phí"
+mailboxes.never_fetched: "chưa truy xuất"
+mailboxes.last_fetch: "truy xuất gần nhất: {}"
+mailboxes.added: "Đã thêm hộp thư."
+mailboxes.removed: "Đã xóa hộp thư."
+mailboxes.gone: "Hộp thư không còn tồn tại."
+mailboxes.email_required: "cần địa chỉ email"
+mailboxes.pw_required: "cần mật khẩu ứng dụng"
+mailboxes.quota: "Gói miễn phí chỉ có 1 hộp thư."
+mailboxes.cancel: "Hủy"
+mailboxes.enabled_toggle: "Bật"
+config.btn_back: "Quay lại"
+
+# ── Tray / menu bar (SPEC-010) ──
+tray.configure: "Cấu hình"
+tray.fetch_mails: "Tải thư"
+tray.start_auto_fetch: "Bắt đầu tự động tải"
+tray.stop_auto_fetch: "Dừng tự động tải"
+tray.quit: "Thoát"
+tray.err_already_running: "Tự động tải đang chạy."
+tray.err_unavailable: "Tự động tải không khả dụng trên hệ thống này."
+tray.err_action_failed: "Không thực hiện được. Vui lòng thử lại."
