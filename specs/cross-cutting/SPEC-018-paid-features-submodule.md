@@ -1,6 +1,6 @@
 # SPEC-018: Paid Features as a Private Submodule
 
-**Status:** `[WIP]` · v0.1 · 2026-12-27
+**Status:** `[WIP]` · v0.2 · 2026-12-27
 **Module:** `paid/`, `paid/mas-paid/`, `paid/mas-paid-bin/`, public hook seam (`rust-app/src/hooks.rs`), public Makefile targets, release assembly
 **Dependencies:** SPEC-004 (Security), SPEC-006 (Native Rust App: §6.8, §6.9, §6.11, §6.12), SPEC-008 (Tiered Build Profiles), SPEC-009 (Multi-Mailbox), SPEC-012 (Generic IMAP Providers), SPEC-013 (Real-Mailbox Regression Tests)
 
@@ -73,12 +73,15 @@ mail-assistant-pro/                  public superproject (layout unchanged)
    - `screenshots`: verifies both the free binary/build path and paid workspace path exist, delegates the paid binary build, then renders the existing tier × view × state × theme matrix with the paid binary for `screenshots/paid/<theme>/`.
    - `release`: first performs the existing free build/assembly, then requires the checked-out paid workspace and delegates the paid build; `_assemble_release`, `_sign_release`, and `_zip_release` consume the canonical paid binary as the paid-tier binary.
    - `release-zip`, `zip` naming, and macOS universal/lipo orchestration retain their current artifacts and names.
+   - `release-free`: assembles/refreshes `release/<platform>/free/` only; it never requires a paid checkout and succeeds with zero submodule access.
+   - `release-zip-free`: zips the free tier only, with the same zero-requirement contract.
+   - Stale wipe: `release` wipes both tier output folders and `release-free` wipes the free folder before assembling, so a failed run never leaves stale artifacts from an earlier release (SPEC-008 §8.6 v0.21).
    - `clean`: cleans both Cargo target trees and `release/` output, including the paid workspace's target path, and must not delete or reset `paid/`, its Git checkout, or any user data in an application `data/` directory.
 2. The paid workspace's canonical debug artifact is `paid/target/debug/mail-assistant-pro`, and its canonical release artifact is `paid/target/release/mail-assistant-pro` (with Darwin target-triple intermediates as needed). Public release/screenshot targets may copy or merge that binary for race-safe/orchestration reasons, but they may not rename it during the workspace build or remove the canonical artifact from the paid target tree.
 3. `screenshots-free` builds the public free binary and renders the entire existing free-tier view × state × theme matrix into `screenshots/free/<theme>/`; it has no submodule requirement.
 4. `screenshots-paid` verifies `paid/Cargo.toml` exists and delegates the paid binary build, then renders the existing paid-tier matrix into `screenshots/paid/<theme>/`; without `paid/`, it fails with the exact checkout hint. Matrix contents and baseline paths remain unchanged.
 5. `screenshots` runs `screenshots-free` followed by `screenshots-paid`. Because the established acceptance gate requires both tiers, it intentionally fails with the same checkout hint when `paid/` is absent rather than silently regenerating only free snapshots.
-6. A missing paid checkout may fail only targets explicitly defined as paid targets: `build-paid`, `screenshots-paid`/`screenshots`, `release`, `release-zip`, and derived release operations. All other free/public targets continue to succeed without it.
+6. A missing paid checkout may fail only targets explicitly defined as paid targets: `build-paid`, `screenshots-paid`/`screenshots`, `release`, `release-zip`, and derived release operations. All other free/public targets continue to succeed without it; `release-free` and `release-zip-free` are free targets and never fail on a missing checkout.
 4. Snippet/local development invocations outside these targets are not accepted as proof of a completed build.
 
 ### 18.6 Paid repository lifecycle and CI contract
@@ -156,6 +159,7 @@ mail-assistant-pro/                  public superproject (layout unchanged)
 14. Paid and free binaries never open a network listener, never add a network destination beyond IMAP TLS/optional LLM TLS, and never write secrets outside the governed `data/` path; release folders/zips contain no `data/` directory.
 15. The migration commit leaves all established SPEC-009 acceptance criteria and screenshot gate outcomes unchanged.
 16. A public-only checkout can run `make screenshots-free` successfully and regenerate the full free matrix; `make screenshots-paid` fails with the exact checkout hint. With `paid/` checked out, `make screenshots` regenerates both matrices and existing paid baselines remain unchanged.
+17. A paid-less checkout runs `make release-free` and `make release-zip-free` to completion, while `make release` fails with the checkout hint and leaves no stale `release/<platform>/paid/` artifacts (§18.5, SPEC-008 §8.6).
 17. With `paid/` checked out, the public version-bump flow updates `paid/mas-paid/Cargo.toml` and the paid `Cargo.lock` before completing. With `paid/` absent, it completes the public bump and prints an explicit paid-provisioning note; it never initializes, clones, or writes `paid/`.
 18. The migrated public tests contain only default-free expiry/gating assertions; paid integration tests in the paid workspace execute the paid entry binary and cover unlimited quota, ungated mutations, and `gated: false`. Public paid-feature cfg checks and paid workspace tests both pass.
 19. `mailbox_quota()`/`mailbox_is_gated()` no longer declare `const`; a compiler-enforced audit shows no const-context caller remains, while all existing quota/gating outputs stay unchanged.

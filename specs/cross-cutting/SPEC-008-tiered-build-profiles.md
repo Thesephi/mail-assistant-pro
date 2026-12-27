@@ -1,6 +1,6 @@
 # SPEC-008: Tiered Build Profiles (free vs paid)
 
-**Status:** `✅` · v0.20 · 2026-12-27
+**Status:** `✅` · v0.21 · 2026-12-27
 **Module:** `rust-app/` (build system, CLI, UI), `Makefile`, `RELEASE_AGENTS.md`
 **Dependencies:** SPEC-006 (Native Rust App), SPEC-004 (Security), SPEC-007 (Agent Distribution Guide), SPEC-018 (Paid Features Submodule)
 
@@ -93,6 +93,10 @@ release/darwin/paid/   — paid entry binary + AGENTS.md + EULA.md (proprietary)
 The free tier is built by the public repository exactly as before. The paid tier is built from the private paid workspace (SPEC-018 §18.5); `_assemble_release`, signing/notarization, and zipping flows are unchanged. (Each tier folder also appears on Linux/Windows as applicable.) The shipped `AGENTS.md` (SPEC-007) is rendered with the tier substituted, so a paid-tier workspace agent learns about paid commands and vice versa. `--version` output distinguishes the two binaries (SPEC §8.5), and both use the format `mail-assistant-pro X.Y.Z (free|paid)`.
 
 **License document (v0.20).** Each assembled tier folder also ships its governing license document: the free tier the repository's MIT `LICENSE` (public license, © Khang Dinh); the paid tier the private paid workspace's `EULA.md` — a proprietary all-rights-reserved agreement with as-is disclaimers and a liability cap at the purchase amount. The EULA is contract-only: consistent with the threat-model note above and SPEC-018, no runtime license check, activation, or enforcement is added. The paid binary links MIT-licensed public-crate material; the EULA's third-party clause keeps those licenses in force for their portions. Assembly fails loudly if the required document is missing from its source location, and the shipped `AGENTS.md` folder layout lists the tier's license document.
+
+**Free-only release path (v0.21).** A checkout without the paid submodule must still be able to produce free-tier artifacts: `make release-free` assembles `release/<platform>/free/` and `make release-zip-free` zips it, both with zero paid requirement (SPEC-018 §18.5). `make release` / `make release-zip` keep requiring the paid workspace.
+
+**Stale-artifact wipe (v0.21).** Every release run removes the tier output folder(s) it is about to (re)assemble before building (`release` wipes both `release/<platform>/free/` and `release/<platform>/paid/`; `release-free` wipes only the free folder). A run that fails partway — e.g. a missing paid checkout — therefore never leaves stale artifacts from an earlier release behind.
 
 #### 8.6.1 macOS code signing & notarization
 
@@ -368,8 +372,13 @@ The repository layout and operational flows for paid features are specified in S
 11. An automated public-source boundary check proves that no public source or test file behaviorally consumes `multi-mailbox` or any other paid feature (§8.1, SPEC-018 §18.4); the only remaining allowed effect of public paid profile compilation is the generated tier stamp.
 12. Migration from feature-based paid policy to hook registration leaves every existing paid-tier screenshot unchanged after `make screenshots` and `make diff` (§8.7, §8.10, SPEC-009, SPEC-018 §18.7).
 13. A public-only checkout can regenerate the free screenshot matrix via `make screenshots-free`; attempted `make screenshots` fails with the paid checkout hint rather than regenerating only the free matrix (§8.7, SPEC-018 §18.5.1).
+14. A checkout without `paid/` runs `make release-free` and `make release-zip-free` to completion (free tier folder + free zip), while a `make release` that fails on the paid tier leaves no stale `release/<platform>/paid/` artifacts (§8.6, SPEC-018 §18.5).
 
 ## Changelog
+
+### v0.21 (2026-12-27)
+
+- Added free-only release path (`release-free`, `release-zip-free`) and stale tier-folder wipe at release start (§8.6).
 
 ### v0.20 (2026-12-27)
 

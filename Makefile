@@ -274,7 +274,13 @@ diff-visual:
 
 # Release assembles both tiers per platform (SPEC-008 §8.6):
 #   release/<platform>/free/ and release/<platform>/paid/
-release: _release-free _release-paid
+# Tier folders are wiped at start so a failed run never leaves stale
+# artifacts from an earlier release (SPEC-008 §8.6 v0.21).
+release: _wipe-release _release-free _release-paid
+
+# Free-only release path for checkouts without the paid submodule
+# (SPEC-018 §18.5): zero paid requirement.
+release-free: _wipe-release-free _release-free
 
 # ── macOS universal release binary (SPEC-008 §8.6.4) ─────────────────
 # Darwin releases ship one universal (arm64 + x86_64) Mach-O per tier:
@@ -424,6 +430,15 @@ _sign_release:
 # (on darwin) signed before zipping — never a stale folder.
 release-zip: release _zip-free _zip-paid
 
+# Free-tier-only zip; no paid checkout required (SPEC-018 §18.5).
+release-zip-free: release-free _zip-free
+
+_wipe-release:
+	@rm -rf $(RELEASE_DIR)/$(PLATFORM)/free $(RELEASE_DIR)/$(PLATFORM)/paid
+
+_wipe-release-free:
+	@rm -rf $(RELEASE_DIR)/$(PLATFORM)/free
+
 _zip-free:
 	$(MAKE) --no-print-directory _zip_release TIER=free BIN=$(CRATE_DIR)/target/release/$(BIN_NAME)-free
 
@@ -476,7 +491,7 @@ release-major:
 	@$(MAKE) _bump BUMP_FILE=$(BUMP_FILE) LEVEL=major
 	@$(MAKE) release
 
-.PHONY: _bump _sign_release _zip-free _zip-paid _zip_release
+.PHONY: _bump _sign_release _zip-free _zip-paid _zip_release _wipe-release _wipe-release-free
 _bump:
 	@OLD=$$(grep '^version = "' $(BUMP_FILE) | head -1 | sed 's/version = "//;s/"//'); \
 	 MAJOR=$$(echo "$$OLD" | cut -d. -f1); \

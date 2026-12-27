@@ -112,6 +112,8 @@ make screenshots  # render all view x state x theme PNGs for both tiers
 make diff         # pixel-diff screenshots/ against baselines
 make release      # release build + assemble release/<platform>/{free,paid}/ (SPEC-008 §8.6)
 make release-zip # make release + per-tier zips at release/mail-assistant-pro-<platform>-<tier>-<version>.zip (SPEC-008 §8.6.3)
+make release-free   # assemble free tier only — works without a paid/ checkout
+make release-zip-free # zip the free tier only — works without a paid/ checkout
 make clean        # cargo clean + remove release/ build output
 make all          # fmt-check, clippy, test, audit, platform-check, tier-check — the CI entry point
 ```
